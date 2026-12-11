@@ -1,0 +1,180 @@
+#окак
+
+import random as ra
+import pygame as py
+import time
+
+
+py.init()
+
+w = 900
+h = 800
+fps = 120
+
+clock = py.time.Clock()
+sc = py.display.set_mode((w, h))
+
+Tailer = 0
+
+
+class Snake:
+    def __init__(self, head_size, sc):
+        self.sc = sc
+        self.speed = head_size
+        self.by = 0
+        self.bx = 0
+        self.color = (0, 250, 0)
+        self.body = []
+        self.head_size = head_size
+        self.body_size = (self.head_size / 100) * 80
+        self.re = py.Rect(ra.randint(0, w), ra.randint(0, h), self.head_size, self.head_size)
+        self.body = []
+
+    def draw_body(self):                          #  рисование
+        for i in self.body: 
+            py.draw.rect(self.sc, self.color, i)
+    def draw(self):
+        py.draw.rect(self.sc, self.color, self.re)
+    def draw_(self):
+        self.draw_body()
+        self.draw()
+        
+
+
+
+    def mooving(self):
+        key = py.key.get_pressed()   
+
+        if key[py.K_w] and self.by != 1:
+            self.by = -1
+            self.bx = 0
+
+        if key[py.K_s] and self.by != -1:
+            self.by = 1
+            self.bx = 0
+    
+        if key[py.K_a] and self.bx != 1:
+            self.bx = -1
+            self.by = 0
+
+        if key[py.K_d] and self.bx != -1:
+            self.bx = 1
+            self.by = 0 
+    def moov(self):                        # движения
+        self.re.x += self.bx * self.speed
+        self.re.y += self.by * self.speed
+    def moov_body(self):
+        for i in range(len(self.body)-1, -1, -1):
+            if i == 0:
+                self.body[i].center = self.re.center
+            else:
+                self.body[i].center = self.body[i-1].center
+    def moov_(self):
+        self.moov_body()
+        self.moov()
+        self.mooving()
+
+
+    def add_body(self, food):
+        self.head_size += 15 
+        py.display.flip()
+
+        if self.re.colliderect(food):
+            self.body.append(py.Rect(self.re.bottomright, (self.body_size, self.body_size)))
+
+        self.head_size -= 15
+
+    def game_over(self, sc):
+        f = py.font.Font(None, 50)
+        for i in self.body:
+            if self.re.colliderect(i):
+                t = f.render('game over', True, (255, 255, 255))
+                sc.blit(t, (450, 50)) 
+                py.display.flip()
+                time.sleep(0.5)
+                time.sleep(1) 
+                exit()
+
+    def teleport(self, w, h):
+        if self.re.right >= w:
+            self.re.x = 1
+        if self.re.left <= 0:
+            self.re.x = w - self.head_size - 2
+        if self.re.top <= 0:
+            self.re.y = h - self.head_size - 2
+        if self.re.bottom >= h:
+            self.re.y = 1
+
+                
+f = py.font.Font(None, 50)
+
+                
+
+class Food():
+    def __init__(self, w, h, size):
+        self.color = (255, 0, 0)
+        self.w = w
+        self.h = h
+        self.size = size
+        self.rect = py.Rect(ra.randint(0, w), ra.randint(0, h), self.size, self.size)
+
+    def draw(self, sc):
+        py.draw.rect(sc,self.color, self.rect)
+
+    def replase(self, w, h, rea):
+        if self.rect.colliderect(rea):
+            self.rect.x, self.rect.y = ra.randint(0, w), ra.randint(0, h)
+
+
+def wallpaper():
+    a, b = (0, 0), [0, h]
+    
+    for i in range(h, -1, -50):
+        py.draw.line(sc, (255, 255, 255), a, b)
+        b[0]  += 50
+
+a = True
+
+snk = Snake(20, sc)    
+             
+food = Food(w, h, 20)
+
+
+
+while True:
+
+    sc.fill('black')
+    
+    for event in py.event.get():
+        if event.type == py.QUIT:
+                exit()
+
+    if Tailer == 10:
+        Tailer = 0
+        snk.moov_()
+
+    else:
+        Tailer += 1
+
+    wallpaper()
+    snk.draw_()
+    snk.add_body(food)
+    snk.game_over(sc)
+    food.draw(sc)
+    food.replase(w, h, snk.re)
+    snk.teleport(w, h)
+
+    t = f.render(f'ur score: {len(snk.body)}', True, (255, 255, 255))
+    sc.blit(t, (450, 100))
+
+    py.display.update()
+    py.display.flip()
+    clock.tick(fps)
+
+
+
+# sudo dnf install nvim && git clone .../astranvim && sudo dnf install python3 .............. 
+
+
+
+# made by MayBe31
